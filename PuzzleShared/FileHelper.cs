@@ -62,7 +62,7 @@ public static class FileHelper
   /// <summary>Reads every row of a CSV that has no header, without the spaces around each value. Rows may differ in length.</summary>
   public static List<string[]> ReadCsv(string path)
   {
-    using var reader = CsvReader.FromFile(path, new CsvReaderOptions { HasHeader = false });
+    using var reader = CsvReader.FromFile(path, new CsvReaderOptions { HasHeader = false, SkipEmptyLines = false }); // a skipped line would move the rows below it
     var rows = new List<string[]>();
     while (reader.Read())
     {

@@ -38,6 +38,7 @@ public sealed class FileHelperTests : IDisposable
 
   [Theory]
   [InlineData("a,,b\n,,\n", new[] { "a", "", "b" }, new[] { "", "", "" })]
+  [InlineData("a,b\n\nc,d\n", new[] { "a", "b" }, new[] { "" }, new[] { "c", "d" })]
   [InlineData("a,b,c\r\nd\r\n", new[] { "a", "b", "c" }, new[] { "d" })]
   [InlineData("\uFEFFa,b\nc,d", new[] { "a", "b" }, new[] { "c", "d" })]
   [InlineData("\"a\", b \n\"c,d\",e\n", new[] { "a", "b" }, new[] { "c,d", "e" })]
