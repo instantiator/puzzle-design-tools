@@ -7,6 +7,7 @@ using Svg.Transforms;
 
 namespace Dot2DotGenerator;
 
+/// <summary>Chooses and draws a shape by rule.</summary>
 public class DotShape
 {
   private static float STROKE_WIDTH = 0.02f; // thin, so the outline does not hide the fill of narrow shapes
@@ -14,9 +15,31 @@ public class DotShape
   private static float STAR5_SCALE = 1.3f;
   private static float HOLIDAY_STAR_SCALE = 1.4f;
 
+  /// <summary>The shapes that rules can refer to, ignoring case.</summary>
   public enum KnownShape
   {
-    Circle, Square, Triangle, HolidayStar, Star5, Cross, ZigZag, CircleOutline, SquareOutline, TriangleOutline, Random
+    /// <summary>Its diameter is the dot size.</summary>
+    Circle,
+    /// <summary>Its sides are the dot size.</summary>
+    Square,
+    /// <summary>Isosceles, as wide and as tall as the dot size, and points down until it is rotated.</summary>
+    Triangle,
+    /// <summary>A star with 4 points, taller than it is wide.</summary>
+    HolidayStar,
+    /// <summary>Drawn 1.3 times larger than the dot size, as it fills so little of its bounds.</summary>
+    Star5,
+    /// <summary>Has four equal arms, each about a third as wide as the whole shape.</summary>
+    Cross,
+    /// <summary>Follows an N-like path that is wider than it is tall.</summary>
+    ZigZag,
+    /// <summary>A ring, whose hole is half the diameter of the whole shape.</summary>
+    CircleOutline,
+    /// <summary>A frame, whose hole is half the width of the whole shape.</summary>
+    SquareOutline,
+    /// <summary>A frame that is equally thick on all three sides.</summary>
+    TriangleOutline,
+    /// <summary>Any of the other shapes.</summary>
+    Random
   }
 
   /// <summary>
@@ -25,6 +48,7 @@ public class DotShape
   /// </summary>
   public IEnumerable<string> Rules { get; set; } = new List<string>();
 
+  /// <summary>Picks a shape that satisfies the rules.</summary>
   public KnownShape AsShape()
   {
     if (!Rules.Any())
@@ -47,11 +71,13 @@ public class DotShape
     return shapes[Random.Shared.Next(shapes.Length)];
   }
 
+  /// <summary>Draws a shape that satisfies the rules, centred on (<paramref name="x"/>, <paramref name="y"/>), at a random size in the given range.</summary>
   public SvgPathBasedElement AsSvg(float x, float y, float minSize, float maxSize)
   {
     return AsSvg(AsShape(), x, y, minSize, maxSize);
   }
 
+  /// <summary>Turns an element by a random angle about the given centre.</summary>
   public static SvgPathBasedElement WithRandomRotation(SvgPathBasedElement element, float centreX, float centreY)
   {
     element.Transforms ??= new SvgTransformCollection();

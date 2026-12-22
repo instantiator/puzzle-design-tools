@@ -1,0 +1,9 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 2
+
+# Underscores separate the parts of a test name: Subject_ExpectedBehaviour
+[*.Tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

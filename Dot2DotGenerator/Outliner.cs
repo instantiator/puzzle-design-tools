@@ -1,4 +1,3 @@
-using System.Drawing;
 using Svg;
 
 namespace Dot2DotGenerator;
@@ -8,8 +7,6 @@ namespace Dot2DotGenerator;
 /// </summary>
 public class Outliner(IEnumerable<int[]> points)
 {
-  private const float STROKE_WIDTH = 0.05f;
-
   /// <summary>
   /// Finds the closed loops around each area, and around any holes inside it.
   /// Each loop lists its corners in grid units, where cell (x, y) spans (x, y) to (x + 1, y + 1).
@@ -40,8 +37,11 @@ public class Outliner(IEnumerable<int[]> points)
     return outlines;
   }
 
-  public SvgGroup AsSvg(float columnWidth, float rowHeight)
+  /// <summary>Draws the outlines as unfilled lines, with cells of the given size.</summary>
+  public SvgGroup AsSvg(OutlineData style, DotPalette palette, float columnWidth, float rowHeight)
   {
+    // resolved once, so that a random colour is the same for every outline
+    var stroke = new DotColour { Rules = [style.Colour] }.AsPaint(palette);
     var group = new SvgGroup();
     foreach (var outline in GetOutlines())
     {
@@ -55,9 +55,9 @@ public class Outliner(IEnumerable<int[]> points)
       {
         Points = corners,
         Fill = SvgPaintServer.None,
-        StrokeWidth = STROKE_WIDTH,
+        StrokeWidth = (float)style.Width,
         StrokeLineJoin = SvgStrokeLineJoin.Round,
-        Stroke = new SvgColourServer(Color.Black)
+        Stroke = stroke
       });
     }
     return group;

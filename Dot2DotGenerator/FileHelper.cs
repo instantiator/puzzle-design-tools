@@ -1,5 +1,9 @@
+namespace Dot2DotGenerator;
+
+/// <summary>Finds files named in a puzzle definition.</summary>
 public static class FileHelper
 {
+  /// <summary>Looks for a file at the path as given, then beside <paramref name="sourcePath"/>, then in the working and executable directories. Returns null if it is in none of them.</summary>
   public static string? LocateFile(string? path, string sourcePath)
   {
     string? foundPath = null;

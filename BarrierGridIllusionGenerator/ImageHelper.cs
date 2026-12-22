@@ -2,31 +2,32 @@ using SkiaSharp;
 
 namespace BarrierGridIllusionGenerator;
 
+/// <summary>Creates the images that illusions are built from.</summary>
 public class ImageHelper
 {
-    public static void CreateBitmapFromText(string text)
+  /// <summary>Draws text on a transparent bitmap that is just big enough for it. The caller disposes of the bitmap.</summary>
+  public static SKBitmap CreateBitmapFromText(string text)
+  {
+    using (SKPaint textPaint = new SKPaint())
+    using (SKFont font = new SKFont(SKTypeface.Default, 48) { Edging = SKFontEdging.Alias })
     {
-        // Create bitmap and draw on it
-        using (SKPaint textPaint = new SKPaint { TextSize = 48 })
-        {
-            SKRect bounds = new SKRect();
-            textPaint.MeasureText(text, ref bounds);
+      font.MeasureText(text, out SKRect bounds);
 
-            var bitmap = new SKBitmap((int)bounds.Right,
-                                        (int)bounds.Height);
+      var bitmap = new SKBitmap((int)bounds.Right,
+                                  (int)bounds.Height);
 
-            using (SKCanvas bitmapCanvas = new SKCanvas(bitmap))
-            {
-                bitmapCanvas.Clear();
-                bitmapCanvas.DrawText(text, 0, -bounds.Top, textPaint);
-                bitmapCanvas.Save();
-            }
+      using (SKCanvas bitmapCanvas = new SKCanvas(bitmap))
+      {
+        bitmapCanvas.Clear();
+        bitmapCanvas.DrawText(text, 0, -bounds.Top, SKTextAlign.Left, font, textPaint);
+        bitmapCanvas.Save();
+      }
 
-
-        }
-
-        // SKCanvasView canvasView = new SKCanvasView();
-        // canvasView.PaintSurface += OnCanvasViewPaintSurface;
-        // Content = canvasView;
+      return bitmap;
     }
+
+    // SKCanvasView canvasView = new SKCanvasView();
+    // canvasView.PaintSurface += OnCanvasViewPaintSurface;
+    // Content = canvasView;
+  }
 }

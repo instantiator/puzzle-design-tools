@@ -1,0 +1,36 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    # macOS, as the tools are written for a Mac
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true # the build settings and the gate itself are in dev-qual
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          # the projects target .NET 8; dev-qual's own tools need the .NET 10 SDK
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Install linters
+        run: |
+          brew install shellcheck actionlint
+          npm install --global markdownlint-cli
+      - name: Run the quality gate
+        run: dev-qual/scripts/check.sh --comprehensive

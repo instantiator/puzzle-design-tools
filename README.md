@@ -18,6 +18,12 @@ brew cask install dotnet-sdk
 brew install librsvg
 ```
 
+The .NET projects take their build settings from the `dev-qual` submodule, so fetch it before you build:
+
+```bash
+git submodule update --init
+```
+
 ## Dot2DotGenerator
 
 This is a tool to generate simple dot to dot puzzles based on colours, shapes, and sizes.
@@ -28,10 +34,27 @@ Take a look at `generate-sample-dot2dot.sh` for a usage example.
 
 | colours                        | shapes                         | sizes                          |
 | ------------------------------ | ------------------------------ | ------------------------------ |
-| ![](docs/images/dots-01-B.png) | ![](docs/images/dots-02-E.png) | ![](docs/images/dots-03-E.png) |
+| ![Letter B picked out by colour](docs/images/dots-01-B.png) | ![Letter E picked out by shape](docs/images/dots-02-E.png) | ![Letter E picked out by size](docs/images/dots-03-E.png) |
+
+## BarrierGridIllusionGenerator
+
+This is an unfinished tool for generating barrier grid illusions, where sliding a striped overlay across an image reveals hidden pictures or movement.
+
+So far it can only draw text to a bitmap. Running it does nothing yet.
+
+## Tests
+
+Each .NET project has an xUnit test project beside it. Run them all with:
+
+```bash
+scripts/run-unit-tests.sh
+```
+
+To run every check, including formatting and linting, use `dev-qual/scripts/check.sh`. GitHub Actions runs the same checks on pull requests and pushes to `main`.
 
 ## scripts
 
 | Script                   | Purpose                                          |
 | ------------------------ | ------------------------------------------------ |
 | `scripts/pdf-to-pngs.sh` | Converts a PDF into a PNG per page, with shadow. |
+| `scripts/run-unit-tests.sh` | Runs the unit tests for every .NET project. |

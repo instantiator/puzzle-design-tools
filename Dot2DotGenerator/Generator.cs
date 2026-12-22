@@ -4,8 +4,10 @@ using Svg;
 
 namespace Dot2DotGenerator;
 
+/// <summary>Draws a dot to dot puzzle as an SVG, from its definition.</summary>
 public class Generator
 {
+  /// <summary>Draws the whole puzzle. Relative CSV paths are looked up from <paramref name="inputPath"/>, the definition's own path.</summary>
   public static SvgDocument Generate(InputDefinition inputs, string inputPath)
   {
     var w = inputs.Columns * inputs.ColumnWidth;
@@ -32,9 +34,9 @@ public class Generator
     var remainderGroup = GenerateRemainder(inputs, allPoints);
     svg.Children.Add(remainderGroup);
 
-    if (inputs.Outlines)
+    if (inputs.Outlines != null)
     {
-      svg.Children.Add(new Outliner(allPoints).AsSvg(inputs.ColumnWidth, inputs.RowHeight));
+      svg.Children.Add(new Outliner(allPoints).AsSvg(inputs.Outlines, inputs.Palette, inputs.ColumnWidth, inputs.RowHeight));
     }
 
     if (inputs.Label != null)
@@ -45,6 +47,7 @@ public class Generator
     return svg;
   }
 
+  /// <summary>Draws the label as a full-width band with its top at <paramref name="y"/>, shrinking the text to fit.</summary>
   public static SvgGroup GenerateLabel(LabelData label, DotPalette palette, float y, float width, float height)
   {
     // ponytail: assumes an average character is 0.6 x font size wide; measure the text if labels fit badly
@@ -71,6 +74,7 @@ public class Generator
     return group;
   }
 
+  /// <summary>Gets every [column, row] cell in a dot set: its listed points, then each cell of its CSV that holds a positive number.</summary>
   public static List<int[]> GetDotSetPoints(DotSet dotset, string inputPath)
   {
     var foundPoints = dotset.Points ?? new List<int[]>();
@@ -89,7 +93,7 @@ public class Generator
 
     if (!string.IsNullOrEmpty(foundCsvPath))
     {
-      using var reader = CsvReader.FromFile(foundCsvPath);
+      using var reader = CsvReader.FromFile(foundCsvPath, new CsvReaderOptions { HasHeader = false });
       var ry = 0;
       while (reader.Read())
       {
@@ -98,10 +102,10 @@ public class Generator
           var field = reader[rx];
           if (!field.IsEmpty)
           {
-            // check for a value > 0 and add to foundPoints using rx and (ry+1) as the coordinates
+            // check for a value > 0 and add to foundPoints using rx and ry as the coordinates
             if (int.TryParse(field.ToString(), out int value) && value > 0)
             {
-              foundPoints.Add(new int[] { rx, ry + 1 });
+              foundPoints.Add(new int[] { rx, ry });
             }
           }
         }
@@ -112,6 +116,7 @@ public class Generator
     return foundPoints;
   }
 
+  /// <summary>Draws a dot in each of the given cells, styled by the dot set.</summary>
   public static SvgGroup GenerateDotSet(List<int[]> dotSetPoints, DotSet dotset, DotPalette palette, float columnWidth, float rowHeight)
   {
     var offsetX = columnWidth / 2;
@@ -132,6 +137,7 @@ public class Generator
     return group;
   }
 
+  /// <summary>Draws a dot in every cell that is not in <paramref name="allPoints"/>, or nothing if no remainder is defined.</summary>
   public static SvgGroup GenerateRemainder(InputDefinition inputs, List<int[]> allPoints)
   {
     var offsetX = inputs.ColumnWidth / 2;
@@ -161,6 +167,7 @@ public class Generator
     return group;
   }
 
+  /// <summary>Picks a random value between <paramref name="min"/> and <paramref name="max"/>.</summary>
   public static float GetRandomSize(float min, float max)
   {
     var random = new Random();

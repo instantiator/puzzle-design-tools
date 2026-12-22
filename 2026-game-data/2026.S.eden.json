@@ -21,7 +21,7 @@
       "MaxSize": 0.45,
       "MinJitter": -0.1,
       "MaxJitter": 0.1,
-      "PointCsv": "2026.C.15x20.csv"
+      "PointCsv": "2026.S.15x20.csv"
     }
   ],
   "Remainder": {
@@ -35,5 +35,5 @@
   "Label": {
     "Text": "Eden"
   },
-  "Outlines": false
+  "Outlines": null
 }
