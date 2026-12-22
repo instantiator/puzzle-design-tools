@@ -36,15 +36,63 @@ Take a look at `generate-sample-dot2dot.sh` for a usage example.
 | ------------------------------ | ------------------------------ | ------------------------------ |
 | ![Letter B picked out by colour](docs/images/dots-01-B.png) | ![Letter E picked out by shape](docs/images/dots-02-E.png) | ![Letter E picked out by size](docs/images/dots-03-E.png) |
 
+## MazeGenerator
+
+This is a tool to generate mazes that have exactly one way from the start to the end. You can fix parts of the route, and parts of the dead ends, and it fills in the rest at random.
+
+Input is a json file describing the maze, and output is an svg file, with an optional second svg file that shows the solution.
+
+```bash
+dotnet run --project MazeGenerator/MazeGenerator.csproj -- \
+  --input sample-data/sample-maze.json \
+  --output-maze output/sample-maze.svg \
+  --output-solution output/sample-maze-solution.svg
+```
+
+Take a look at `generate-sample-maze.sh` for a usage example. Each run gives a different maze, so ask for the maze and its solution together.
+
+| maze | solution |
+| ---- | -------- |
+| ![Sample maze](docs/images/sample-maze.png) | ![Sample maze with its solution drawn in red](docs/images/sample-maze-solution.png) |
+
+### Maze definition
+
+Property names can be in any case. Each cell is 1cm wide, and coordinates are written as `[x, y]`, counted from `[0, 0]` at the top left.
+
+| Property | Purpose |
+| -------- | ------- |
+| `Width`, `Height` | The number of columns and rows. Required. |
+| `Start`, `End` | The first and last cells of the solution. Required. The end is always a dead end. |
+| `RoutePaths` | Paths that the solution follows, in the order they are listed. |
+| `NonRoutePaths` | Paths that lead away from the solution. |
+| `Label` | Text to show beneath the maze, as `{ "Text": "..." }`. |
+| `Style` | `WallWidth` and `SolutionWidth` in centimetres, and the CSS colours `WallColour`, `FloorColour`, `SolutionColour`, `StartColour` and `EndColour`. |
+
+Each path has these properties:
+
+| Property | Purpose |
+| -------- | ------- |
+| `Points` | The corners of the path. Each must be in line with the one before, either across or down. A single point is allowed. |
+| `Directional` | If `true`, the solution follows the path from its first point to its last. Defaults to `false`. Has no effect on non-route paths. |
+| `MayBranch` | If `false`, nothing joins the path along its length, and its ends continue without forking. Defaults to `true`. |
+
+- Route paths can only meet where one leads into the next.
+- Non-route paths can share cells with other paths, to place a dead end exactly, but they can't form a loop or touch the end.
+- If no maze fits the paths, the tool explains why and exits with code 1.
+
 ## BarrierGridIllusionGenerator
 
 This is an unfinished tool for generating barrier grid illusions, where sliding a striped overlay across an image reveals hidden pictures or movement.
 
 So far it can only draw text to a bitmap. Running it does nothing yet.
 
+## PuzzleShared
+
+This library holds the SVG drawing code that `Dot2DotGenerator` and `MazeGenerator` have in common.
+
 ## Tests
 
-Each .NET project has an xUnit test project beside it. Run them all with:
+Each .NET tool has an xUnit test project beside it. The tests for `PuzzleShared` are in `Dot2DotGenerator.Tests`. Run them all with:
 
 ```bash
 scripts/run-unit-tests.sh
