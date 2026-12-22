@@ -32,6 +32,11 @@ public class Generator
     var remainderGroup = GenerateRemainder(inputs, allPoints);
     svg.Children.Add(remainderGroup);
 
+    if (inputs.Outlines)
+    {
+      svg.Children.Add(new Outliner(allPoints).AsSvg(inputs.ColumnWidth, inputs.RowHeight));
+    }
+
     if (inputs.Label != null)
     {
       svg.Children.Add(GenerateLabel(inputs.Label, inputs.Palette, gridHeight, w, inputs.RowHeight));

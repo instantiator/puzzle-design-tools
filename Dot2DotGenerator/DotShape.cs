@@ -9,8 +9,7 @@ namespace Dot2DotGenerator;
 
 public class DotShape
 {
-  private static float STROKE_WIDTH = 0.05f;
-  private static float THIN_STROKE_WIDTH = 0.02f; // for narrower shapes, so the outline does not hide the fill
+  private static float STROKE_WIDTH = 0.02f; // thin, so the outline does not hide the fill of narrow shapes
   // Stars fill little of their bounds, so enlarge them (beyond MaxSize) to look as big as the other shapes.
   private static float STAR5_SCALE = 1.3f;
   private static float HOLIDAY_STAR_SCALE = 1.4f;
@@ -155,7 +154,7 @@ public class DotShape
     return new SvgPolygon()
     {
       Points = points,
-      StrokeWidth = THIN_STROKE_WIDTH,
+      StrokeWidth = STROKE_WIDTH,
       StrokeLineJoin = SvgStrokeLineJoin.Round,
       Stroke = new SvgColourServer(Color.Black)
     };
@@ -176,7 +175,7 @@ public class DotShape
     {
       PathData = SvgPathBuilder.Parse(pathData),
       FillRule = SvgFillRule.EvenOdd,
-      StrokeWidth = THIN_STROKE_WIDTH,
+      StrokeWidth = STROKE_WIDTH,
       StrokeLineJoin = SvgStrokeLineJoin.Round,
       Stroke = new SvgColourServer(Color.Black)
     };

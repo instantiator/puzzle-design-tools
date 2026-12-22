@@ -16,4 +16,6 @@ public class InputDefinition
   public DotPalette Palette { get; set; } = new();
 
   public LabelData? Label { get; set; } = null;
+
+  public bool Outlines { get; set; } = false;
 }

@@ -16,7 +16,7 @@
   "DotSets": [
     {
       "Shape": { "Rules": ["star5"] },
-      "Colour": { "Rules": ["red", "orange"] },
+      "Colour": { "Rules": ["red", "orange", "yellow"] },
       "MinSize": 0.3,
       "MaxSize": 0.45,
       "MinJitter": -0.1,
@@ -26,7 +26,7 @@
   ],
   "Remainder": {
     "Shape": { "Rules": ["!star5"] },
-    "Colour": { "Rules": ["!red", "!orange", "!yellow"] },
+    "Colour": { "Rules": ["!red", "!orange", "!yellow", "!green"] },
     "MinSize": 0.3,
     "MaxSize": 0.45,
     "MinJitter": -0.1,
@@ -34,5 +34,6 @@
   },
   "Label": {
     "Text": "Eden"
-  }
+  },
+  "Outlines": false
 }
