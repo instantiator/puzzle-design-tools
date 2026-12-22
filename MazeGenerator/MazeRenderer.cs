@@ -1,7 +1,6 @@
 using MazeGenerator.DTO;
 using PuzzleShared;
 using Svg;
-using Svg.Pathing;
 
 namespace MazeGenerator;
 
@@ -10,13 +9,15 @@ public static class MazeRenderer
 {
   /// <summary>The height of the label's row, in cells.</summary>
   public const int LabelHeight = 1;
+  // The gap between a start or end circle and the edge of its cell, in cells. It must leave room for half of a wall.
+  private const float CIRCLE_MARGIN = 0.15f;
 
-  /// <summary>Draws the floor, then the solution if it is wanted, then the walls on top.</summary>
+  /// <summary>Draws the floor, then circles at the start and end, then the solution if it is wanted, then the walls on top.</summary>
   public static IEnumerable<SvgPathBasedElement> RenderMaze(Maze maze, MazeStyle style, bool solution)
   {
-    yield return RenderFloor(new(0, 0), maze.Width, maze.Height, style.FloorColour);
-    yield return RenderFloor(maze.Start, 1, 1, style.StartColour);
-    yield return RenderFloor(maze.End, 1, 1, style.EndColour);
+    yield return RenderFloor(maze, style);
+    yield return RenderCircle(maze.Start, style.StartColour);
+    yield return RenderCircle(maze.End, style.EndColour);
     if (solution)
     {
       yield return RenderSolution(maze, style);
@@ -32,12 +33,20 @@ public static class MazeRenderer
           SvgPaintServer.None,
           maze.Height, maze.Width, LabelHeight);
 
-  private static SvgRectangle RenderFloor(Coordinate corner, int width, int height, string colour) => new()
+  private static SvgRectangle RenderFloor(Maze maze, MazeStyle style) => new()
   {
-    X = corner.X,
-    Y = corner.Y,
-    Width = width,
-    Height = height,
+    X = 0,
+    Y = 0,
+    Width = maze.Width,
+    Height = maze.Height,
+    Fill = SvgDrawing.ParsePaint(style.FloorColour)
+  };
+
+  private static SvgCircle RenderCircle(Coordinate cell, string colour) => new()
+  {
+    CenterX = cell.X + 0.5f,
+    CenterY = cell.Y + 0.5f,
+    Radius = 0.5f - CIRCLE_MARGIN,
     Fill = SvgDrawing.ParsePaint(colour)
   };
 

@@ -101,14 +101,23 @@ public class GeneratorTests
   }
 
   [Fact]
-  public void Floor_IsColouredWithTheStartAndEndOnTop()
+  public void Floor_FillsTheWholeMaze()
   {
-    var floors = Render(CreateData()).Children.OfType<SvgRectangle>().ToList();
+    var floor = Assert.Single(Render(CreateData()).Children.OfType<SvgRectangle>());
 
-    Assert.Equal([(0f, 0f, 4f), (0f, 1f, 1f), (3f, 2f, 1f)], floors.Select(f => (f.X.Value, f.Y.Value, f.Width.Value)));
-    AssertPaint(Color.White, floors[0].Fill);
-    AssertPaint(Color.Yellow, floors[1].Fill);
-    AssertPaint(Color.Orange, floors[2].Fill);
+    Assert.Equal((0f, 0f, 4f, 3f), (floor.X.Value, floor.Y.Value, floor.Width.Value, floor.Height.Value));
+    AssertPaint(Color.White, floor.Fill);
+  }
+
+  [Fact]
+  public void StartAndEnd_AreCirclesInsideTheirCells()
+  {
+    var circles = Render(CreateData()).Children.OfType<SvgCircle>().ToList();
+
+    Assert.Equal([(0.5f, 1.5f), (3.5f, 2.5f)], circles.Select(c => (c.CenterX.Value, c.CenterY.Value)));
+    Assert.All(circles, c => Assert.InRange(c.Radius.Value, 0.25f, 0.4f)); // clear of the walls, which are 0.2 wide
+    AssertPaint(Color.Yellow, circles[0].Fill);
+    AssertPaint(Color.Orange, circles[1].Fill);
   }
 
   [Fact]

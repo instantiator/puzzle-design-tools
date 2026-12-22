@@ -10,12 +10,13 @@ These scripts assume you are working on a Mac or have access to the following to
 - `bash` shell
 - [DotNet SDK](https://dotnet.microsoft.com/en-us/download)
 - [librsvg](https://formulae.brew.sh/formula/librsvg) (provides `rsvg-convert`)
+- [ImageMagick](https://formulae.brew.sh/formula/imagemagick) (provides `magick`)
 
 On a Mac, you can install the prerequisites from Homebrew:
 
 ```bash
 brew cask install dotnet-sdk
-brew install librsvg
+brew install librsvg imagemagick
 ```
 
 The .NET projects take their build settings from the `dev-qual` submodule, so fetch it before you build:
