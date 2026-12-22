@@ -1,0 +1,38 @@
+{
+  "Columns": 15,
+  "Rows": 20,
+  "ColumnWidth": 1.0,
+  "RowHeight": 1.0,
+  "Palette": [
+    { "Name": "red", "Hex": "#eb7171" },
+    { "Name": "orange", "Hex": "#ffd6a5" },
+    { "Name": "yellow", "Hex": "#fdffb6" },
+    { "Name": "green", "Hex": "#caffbf" },
+    { "Name": "cyan", "Hex": "#9bf6ff" },
+    { "Name": "blue", "Hex": "#a0c4ff" },
+    { "Name": "purple", "Hex": "#bdb2ff" },
+    { "Name": "pink", "Hex": "#ffc6ff" }
+  ],
+  "DotSets": [
+    {
+      "Shape": { "Rules": ["star5"] },
+      "Colour": { "Rules": ["random"] },
+      "MinSize": 0.3,
+      "MaxSize": 0.45,
+      "MinJitter": -0.1,
+      "MaxJitter": 0.1,
+      "PointCsv": "2026.A.15x20.csv"
+    }
+  ],
+  "Remainder": {
+    "Shape": { "Rules": ["!star5"] },
+    "Colour": { "Rules": ["random"] },
+    "MinSize": 0.3,
+    "MaxSize": 0.45,
+    "MinJitter": -0.1,
+    "MaxJitter": 0.1
+  },
+  "Label": {
+    "Text": "Avery"
+  }
+}

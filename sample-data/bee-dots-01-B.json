@@ -15,8 +15,8 @@
   ],
   "DotSets": [
     {
-      "Shape": { "Rule": "random" },
-      "Colour": { "Rule": "red" },
+      "Shape": { "Rules": ["random"] },
+      "Colour": { "Rules": ["red"] },
       "MinSize": 0.3,
       "MaxSize": 0.45,
       "MinJitter": -0.1,
@@ -55,8 +55,8 @@
     }
   ],
   "Remainder": {
-    "Shape": { "Rule": "random" },
-    "Colour": { "Rule": "!red" },
+    "Shape": { "Rules": ["random"] },
+    "Colour": { "Rules": ["!red"] },
     "MinSize": 0.3,
     "MaxSize": 0.45,
     "MinJitter": -0.1,

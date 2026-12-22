@@ -15,8 +15,8 @@
   ],
   "DotSets": [
     {
-      "Shape": { "Rule": "triangle" },
-      "Colour": { "Rule": "random" },
+      "Shape": { "Rules": ["triangle"] },
+      "Colour": { "Rules": ["random"] },
       "MinSize": 0.45,
       "MaxSize": 0.45,
       "MinJitter": -0.15,
@@ -49,8 +49,8 @@
     }
   ],
   "Remainder": {
-    "Shape": { "Rule": "!triangle" },
-    "Colour": { "Rule": "random" },
+    "Shape": { "Rules": ["!triangle"] },
+    "Colour": { "Rules": ["random"] },
     "MinSize": 0.35,
     "MaxSize": 0.35,
     "MinJitter": -0.15,

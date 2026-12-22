@@ -2,40 +2,49 @@ namespace Dot2DotGenerator;
 
 public class DotPalette : List<DotColourDefinition>
 {
-    public DotColourDefinition SelectRandomColour(string? except = null)
+    // Can always be used by name, but "random" and exclusions only pick them if the palette itself lists them.
+    private static readonly DotColourDefinition[] BuiltInColours =
+    [
+        new() { Name = "black", Hex = "#000000" },
+        new() { Name = "white", Hex = "#ffffff" },
+        new() { Name = "transparent", Hex = "transparent" }
+    ];
+
+    /// <summary>
+    /// Rules are combined, in any order: "red" allows a colour, "random" allows the whole palette, "!red" excludes one.
+    /// If there are only exclusions, every other palette colour is allowed.
+    /// "!random" generates a colour that need not be in the palette, and can only be used on its own.
+    /// </summary>
+    public DotColourDefinition ForRules(IEnumerable<string> rules)
     {
-        var r = new Random();
-        var choices = except == null ? this : this.Where(c => c.Name != except);
-        var i = r.Next(0, choices.Count());
-        return choices.ElementAt(i);
+        if (!rules.Any())
+        {
+            throw new InvalidOperationException("Colour needs at least one entry in Rules.");
+        }
+
+        if (rules.Contains("!random", StringComparer.OrdinalIgnoreCase))
+        {
+            return rules.Count() == 1
+                ? GenerateRandomColour()
+                : throw new InvalidOperationException("The colour rule !random can't be combined with other rules.");
+        }
+
+        var excluded = rules.Where(r => r.StartsWith('!')).Select(r => FindColour(r[1..])).ToList();
+        var included = rules.Where(r => !r.StartsWith('!')).ToList();
+        var named = included.Where(r => !r.Equals("random", StringComparison.OrdinalIgnoreCase)).Select(FindColour).ToList();
+        var allowed = named.Count == 0 || named.Count < included.Count ? this.Union(named) : named;
+
+        var colours = allowed.Except(excluded).ToArray();
+        if (colours.Length == 0)
+        {
+            throw new InvalidOperationException($"No colour satisfies all the rules: {string.Join(", ", rules)}");
+        }
+        return colours[Random.Shared.Next(colours.Length)];
     }
 
-    public DotColourDefinition ForRule(string rule)
-    {
-        if (rule.StartsWith("!"))
-        {
-            if (rule[1..].Equals("random", StringComparison.OrdinalIgnoreCase))
-            {
-                return GenerateRandomColour();
-            }
-            else
-            {
-                var c = this.First(c => c.Name.Equals(rule[1..], StringComparison.OrdinalIgnoreCase));
-                return SelectRandomColour(c.Name);
-            }
-        }
-        else
-        {
-            if (rule.Equals("random", StringComparison.OrdinalIgnoreCase))
-            {
-                return SelectRandomColour();
-            }
-            else
-            {
-                return this.First(c => c.Name.Equals(rule, StringComparison.OrdinalIgnoreCase));
-            }
-        }
-    }
+    private DotColourDefinition FindColour(string name) =>
+        this.Concat(BuiltInColours).FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException($"Colour is not in the palette: {name}");
 
     public DotColourDefinition GenerateRandomColour()
     {

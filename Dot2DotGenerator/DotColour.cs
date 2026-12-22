@@ -1,4 +1,5 @@
-using System.Text.Json.Serialization;
+using System.Drawing;
+using Svg;
 
 namespace Dot2DotGenerator;
 
@@ -23,9 +24,15 @@ public class DotColour
     //     { KnownColour.White, "#FFFFFF" }
     // };
 
-    public string AsHex(DotPalette palette) => palette.ForRule(Rule).Hex;
+    public SvgPaintServer AsPaint(DotPalette palette)
+    {
+        var hex = palette.ForRules(Rules).Hex;
+        return hex.Equals("transparent", StringComparison.OrdinalIgnoreCase)
+            ? SvgPaintServer.None
+            : new SvgColourServer(ColorTranslator.FromHtml(hex));
+    }
 
-    public string Rule { get; set; } = null!;
+    public IEnumerable<string> Rules { get; set; } = new List<string>();
 
     // public static string GenerateRandomColour()
     // {

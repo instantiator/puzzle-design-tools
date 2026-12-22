@@ -9,13 +9,13 @@ These scripts assume you are working on a Mac or have access to the following to
 - [Homebrew](https://brew.sh) (or another package manager for your system)
 - `bash` shell
 - [DotNet SDK](https://dotnet.microsoft.com/en-us/download)
-- [svg2png](https://formulae.brew.sh/formula/svg2png)
+- [librsvg](https://formulae.brew.sh/formula/librsvg) (provides `rsvg-convert`)
 
 On a Mac, you can install the prerequisites from Homebrew:
 
 ```bash
 brew cask install dotnet-sdk
-brew install svg2png
+brew install librsvg
 ```
 
 ## Dot2DotGenerator
