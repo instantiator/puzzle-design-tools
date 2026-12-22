@@ -1,0 +1,14 @@
+{
+  "Width": 10,
+  "Height": 15,
+  "Start": null,
+  "End": null,
+  "RoutePaths": null,
+  "NonRoutePaths": null,
+  "RouteCsv": "2026.maze.S.10x15.route.csv",
+  "Style": {
+    "WallWidth": 0.08,
+    "SolutionWidth": 0.1
+  },
+  "Label": { "Text": "Part 3" }
+}

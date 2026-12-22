@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <None Include="../sample-data/sample-maze.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../2026-mazes/*" LinkBase="2026-mazes" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
