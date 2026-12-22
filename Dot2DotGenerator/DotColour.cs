@@ -1,4 +1,4 @@
-using System.Drawing;
+using PuzzleShared;
 using Svg;
 
 namespace Dot2DotGenerator;
@@ -26,13 +26,7 @@ public class DotColour
   // };
 
   /// <summary>Picks a colour that satisfies the rules, as a fill or stroke.</summary>
-  public SvgPaintServer AsPaint(DotPalette palette)
-  {
-    var hex = palette.ForRules(Rules).Hex;
-    return hex.Equals("transparent", StringComparison.OrdinalIgnoreCase)
-        ? SvgPaintServer.None
-        : new SvgColourServer(ColorTranslator.FromHtml(hex));
-  }
+  public SvgPaintServer AsPaint(DotPalette palette) => SvgDrawing.ParsePaint(palette.ForRules(Rules).Hex);
 
   /// <summary>The rules to apply, as described by <see cref="DotPalette.ForRules"/>.</summary>
   public IEnumerable<string> Rules { get; set; } = new List<string>();
