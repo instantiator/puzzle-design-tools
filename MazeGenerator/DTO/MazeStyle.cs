@@ -1,4 +1,4 @@
-namespace MazeGenerator;
+namespace MazeGenerator.DTO;
 
 /// <summary>How a maze is drawn. Colours are CSS colours, and widths are in centimetres.</summary>
 public class MazeStyle

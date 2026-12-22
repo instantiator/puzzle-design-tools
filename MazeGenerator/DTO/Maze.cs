@@ -1,4 +1,4 @@
-namespace MazeGenerator;
+namespace MazeGenerator.DTO;
 
 /// <summary>The sides of a cell that can be passed through.</summary>
 [Flags]

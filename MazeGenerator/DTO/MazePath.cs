@@ -1,4 +1,4 @@
-namespace MazeGenerator;
+namespace MazeGenerator.DTO;
 
 /// <summary>A continuous section of maze that must be navigable.</summary>
 public class MazePath

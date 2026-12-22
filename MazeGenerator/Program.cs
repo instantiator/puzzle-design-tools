@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CommandLine;
+using MazeGenerator.DTO;
 
 namespace MazeGenerator;
 

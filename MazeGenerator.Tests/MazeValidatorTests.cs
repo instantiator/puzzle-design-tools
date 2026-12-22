@@ -1,3 +1,5 @@
+using MazeGenerator.DTO;
+
 namespace MazeGenerator.Tests;
 
 public class MazeValidatorTests
@@ -17,6 +19,14 @@ public class MazeValidatorTests
     var data = new MazeData { Width = width, Height = height, Start = new(startX, startY), End = new(endX, endY) };
     Assert.Contains(message, Assert.Throws<InvalidDataException>(() => MazeValidator.Validate(data)).Message);
   }
+
+  [Theory]
+  [InlineData("""{ "Height": 5, "Start": [0, 0], "End": [4, 4] }""", "Width is missing")]
+  [InlineData("""{ "Width": 5, "Start": [0, 0], "End": [4, 4] }""", "Height is missing")]
+  [InlineData("""{ "Width": 5, "Height": 5, "End": [4, 4] }""", "Start is missing")]
+  [InlineData("""{ "Width": 5, "Height": 5, "Start": [0, 0], "End": null }""", "End is missing")]
+  public void Validate_NamesMissingValues(string json, string message) =>
+    Assert.Contains(message, Assert.Throws<InvalidDataException>(() => MazeValidator.Validate(MazeData.FromJson(json))).Message);
 
   [Theory]
   [InlineData("""[{ "Points": [] }]""", "path 1 has no points")]

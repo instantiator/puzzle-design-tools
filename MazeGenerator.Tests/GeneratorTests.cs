@@ -1,4 +1,5 @@
 using System.Drawing;
+using MazeGenerator.DTO;
 using Svg;
 using Svg.Pathing;
 using MazeCarver = MazeGenerator.MazeGenerator;

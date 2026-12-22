@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace MazeGenerator;
+namespace MazeGenerator.DTO;
 
 /// <summary>A cell's position, counted from (0, 0) at the top left. Written in JSON as [x, y].</summary>
 [JsonConverter(typeof(CoordinateConverter))]

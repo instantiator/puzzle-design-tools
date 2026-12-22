@@ -1,3 +1,4 @@
+using MazeGenerator.DTO;
 using PuzzleShared;
 using Svg;
 

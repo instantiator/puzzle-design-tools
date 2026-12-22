@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MazeGenerator.DTO;
 
 namespace MazeGenerator.Tests;
 
@@ -43,8 +44,6 @@ public class MazeDataTests
   [Theory]
   [InlineData("null")]
   [InlineData("{")]
-  [InlineData("""{ "Height": 2, "Start": [0, 0], "End": [1, 1] }""")]
-  [InlineData("""{ "Width": 2, "Height": 2, "End": [1, 1] }""")]
   [InlineData("""{ "Width": 2, "Height": 2, "Start": [0], "End": [1, 1] }""")]
   [InlineData("""{ "Width": 2, "Height": 2, "Start": [0, 0, 0], "End": [1, 1] }""")]
   [InlineData("""{ "Width": 2, "Height": 2, "Start": { "X": 0, "Y": 0 }, "End": [1, 1] }""")]
@@ -53,6 +52,17 @@ public class MazeDataTests
   [InlineData("""{ "Width": 2, "Height": 2, "Start": [0, 0], "End": [1, 1], "Style": null }""")]
   public void FromJson_RejectsMalformedDefinitions(string json) =>
     Assert.Throws<JsonException>(() => MazeData.FromJson(json));
+
+  [Theory]
+  [InlineData("{}")]
+  [InlineData("""{ "Width": null, "Height": null, "Start": null, "End": null, "RoutePaths": null, "NonRoutePaths": null }""")]
+  public void FromJson_TreatsNullAsMissing(string json)
+  {
+    var data = MazeData.FromJson(json);
+    Assert.Equal((null, null, null, null), (data.Width, data.Height, data.Start, data.End));
+    Assert.Empty(data.RoutePaths);
+    Assert.Empty(data.NonRoutePaths);
+  }
 
   [Fact]
   public void Coordinate_IsWrittenAsItIsRead() =>

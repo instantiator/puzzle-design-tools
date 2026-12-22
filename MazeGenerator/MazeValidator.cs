@@ -1,3 +1,5 @@
+using MazeGenerator.DTO;
+
 namespace MazeGenerator;
 
 /// <summary>Finds mistakes in a maze definition that no generated maze could satisfy.</summary>
@@ -6,10 +8,14 @@ public static class MazeValidator
   /// <summary>Throws <see cref="InvalidDataException"/> to describe the first mistake found.</summary>
   public static void Validate(MazeData data)
   {
+    RequireValue(data.Width, "Width");
+    RequireValue(data.Height, "Height");
+    var start = RequireValue(data.Start, "Start");
+    var end = RequireValue(data.End, "End");
     Require(data.Width > 0 && data.Height > 0, "Width and height must be greater than 0.");
-    Require(IsInside(data, data.Start), $"Start is outside the maze: {data.Start}");
-    Require(IsInside(data, data.End), $"End is outside the maze: {data.End}");
-    Require(data.Start != data.End, "Start and end must be different cells.");
+    Require(IsInside(data, start), $"Start is outside the maze: {start}");
+    Require(IsInside(data, end), $"End is outside the maze: {end}");
+    Require(start != end, "Start and end must be different cells.");
 
     var routes = data.RoutePaths.ToList();
     foreach (var (i, path) in routes.Index())
@@ -19,9 +25,9 @@ public static class MazeValidator
     foreach (var (i, path) in data.NonRoutePaths.Index())
     {
       ValidatePath(data, path, $"Non-route path {i + 1}");
-      Require(!path.GetCells().Contains(data.End), $"Non-route path {i + 1} must not touch the end.");
+      Require(!path.GetCells().Contains(end), $"Non-route path {i + 1} must not touch the end.");
     }
-    ValidateRouteOrder(data, routes);
+    ValidateRouteOrder(start, end, routes);
   }
 
   private static void ValidatePath(MazeData data, MazePath path, string name)
@@ -41,7 +47,7 @@ public static class MazeValidator
   }
 
   // The solution visits each cell once, so route paths can only meet where one finishes and the next begins.
-  private static void ValidateRouteOrder(MazeData data, List<MazePath> routes)
+  private static void ValidateRouteOrder(Coordinate start, Coordinate end, List<MazePath> routes)
   {
     var cells = routes.Select(r => r.GetCells()).ToList();
     for (var later = 1; later < cells.Count; later++)
@@ -57,9 +63,9 @@ public static class MazeValidator
 
     for (var i = 0; i < routes.Count; i++)
     {
-      Require(!cells[i].Contains(data.Start) || (i == 0 && Entrances(routes[i]).Contains(data.Start)),
+      Require(!cells[i].Contains(start) || (i == 0 && Entrances(routes[i]).Contains(start)),
           $"Route path {i + 1} passes through the start, but the solution cannot begin there.");
-      Require(!cells[i].Contains(data.End) || (i == routes.Count - 1 && Exits(routes[i]).Contains(data.End)),
+      Require(!cells[i].Contains(end) || (i == routes.Count - 1 && Exits(routes[i]).Contains(end)),
           $"Route path {i + 1} passes through the end, but the solution cannot finish there.");
     }
   }
@@ -74,6 +80,9 @@ public static class MazeValidator
 
   private static bool IsInside(MazeData data, Coordinate cell) =>
       cell.X >= 0 && cell.X < data.Width && cell.Y >= 0 && cell.Y < data.Height;
+
+  private static T RequireValue<T>(T? value, string name) where T : struct =>
+      value ?? throw new InvalidDataException($"{name} is missing. Set it in the JSON, or provide a RouteCsv that contains it.");
 
   private static void Require(bool condition, string message)
   {
