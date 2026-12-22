@@ -1,4 +1,4 @@
-using Generator = MazeGenerator.MazeGenerator;
+using MazeCarver = MazeGenerator.MazeGenerator;
 
 namespace MazeGenerator.Tests;
 
@@ -21,7 +21,7 @@ public class MazeGeneratorTests
   };
 
   private static List<Maze> GenerateMany(MazeData data) =>
-    [.. Enumerable.Range(0, SEEDS).Select(seed => Generator.Generate(data, new Random(seed)))];
+    [.. Enumerable.Range(0, SEEDS).Select(seed => MazeCarver.Generate(data, new Random(seed)))];
 
   /// <summary>Every kind of fixed path, and the awkward places to put them.</summary>
   public static TheoryData<string, MazeData> Layouts => new()
@@ -86,7 +86,7 @@ public class MazeGeneratorTests
   public void SameSeed_GivesTheSameMaze()
   {
     var exits = Enumerable.Repeat(CreateData(), 2)
-        .Select(d => Generator.Generate(d, new Random(1)))
+        .Select(d => MazeCarver.Generate(d, new Random(1)))
         .Select(m => m.Cells.Select(m.GetExits).ToList()).ToList();
     Assert.Equal(exits[0], exits[1]);
   }
@@ -118,11 +118,11 @@ public class MazeGeneratorTests
   [Theory]
   [MemberData(nameof(ImpossibleLayouts), DisableDiscoveryEnumeration = true)]
   public void Generate_RejectsImpossibleLayouts(MazeData data, string message) =>
-    Assert.Contains(message, Assert.Throws<InvalidDataException>(() => Generator.Generate(data, new Random(1))).Message);
+    Assert.Contains(message, Assert.Throws<InvalidDataException>(() => MazeCarver.Generate(data, new Random(1))).Message);
 
   [Fact]
   public void Generate_ValidatesTheDefinition() =>
-    Assert.Throws<InvalidDataException>(() => Generator.Generate(CreateData([CreatePath((1, 1), (2, 2))])));
+    Assert.Throws<InvalidDataException>(() => MazeCarver.Generate(CreateData([CreatePath((1, 1), (2, 2))])));
 
   private static int IndexOf(Maze maze, Coordinate cell) => maze.Solution.ToList().IndexOf(cell);
 

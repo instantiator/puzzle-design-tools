@@ -21,4 +21,8 @@
     <ProjectReference Include="../MazeGenerator/MazeGenerator.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../sample-data/sample-maze.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
