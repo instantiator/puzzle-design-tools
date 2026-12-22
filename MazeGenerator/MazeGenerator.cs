@@ -1,3 +1,5 @@
+using MazeGenerator.DTO;
+
 namespace MazeGenerator;
 
 /// <summary>
@@ -13,7 +15,11 @@ public class MazeGenerator
   // How often to grow from any cell, rather than the newest. Higher values make more, shorter branches.
   private const double NEW_BRANCH_CHANCE = 0.1;
 
-  private readonly MazeData data;
+  private readonly int width;
+  private readonly int height;
+  private readonly Coordinate start;
+  private readonly Coordinate end;
+  private readonly bool openExits;
   private readonly Random random;
   private readonly List<MazePath> routePaths;
   private readonly List<MazePath> nonRoutePaths;
@@ -21,13 +27,16 @@ public class MazeGenerator
   private readonly HashSet<Coordinate> unbranchedRouteCells;
   private readonly HashSet<Coordinate> unbranchedNonRouteCells;
 
+  // NB. The definition must already be valid.
   private MazeGenerator(MazeData data, Random random)
   {
-    this.data = data;
+    (width, height) = (data.Width!.Value, data.Height!.Value);
+    (start, end) = (data.Start!.Value, data.End!.Value);
+    openExits = data.OpenExits;
     this.random = random;
     routePaths = [.. data.RoutePaths];
     nonRoutePaths = [.. data.NonRoutePaths];
-    fixedCells = [.. routePaths.Concat(nonRoutePaths).SelectMany(p => p.GetCells()), data.End];
+    fixedCells = [.. routePaths.Concat(nonRoutePaths).SelectMany(p => p.GetCells()), end];
     unbranchedRouteCells = GetUnbranchedCells(routePaths);
     unbranchedNonRouteCells = GetUnbranchedCells(nonRoutePaths);
   }
@@ -55,7 +64,7 @@ public class MazeGenerator
       return null;
     }
 
-    var maze = new Maze(data.Width, data.Height, data.Start, data.End) { Solution = route, OpenExits = data.OpenExits };
+    var maze = new Maze(width, height, start, end) { Solution = route, OpenExits = openExits };
     OpenPath(maze, route);
     nonRoutePaths.ForEach(p => OpenPath(maze, p.GetCells()));
     CheckFixedPaths(maze);
@@ -73,8 +82,8 @@ public class MazeGenerator
   // Visits each route path in order, then the end. Returns null if the route blocked itself in.
   private List<Coordinate>? TryFindRoute()
   {
-    var route = new List<Coordinate> { data.Start };
-    foreach (var path in routePaths.Append(new MazePath { Points = [data.End] }))
+    var route = new List<Coordinate> { start };
+    foreach (var path in routePaths.Append(new MazePath { Points = [end] }))
     {
       var cells = OrientPath(path, route[^1]);
       var link = TryLink(route, cells[0]);
@@ -115,7 +124,7 @@ public class MazeGenerator
 
     var blocked = route.Concat(fixedCells).Except([from, target]).ToHashSet();
 
-    var grid = new Maze(data.Width, data.Height, data.Start, data.End);
+    var grid = new Maze(width, height, start, end);
     IEnumerable<Coordinate> GetNext(Coordinate cell) => grid.GetNeighbours(cell).Where(c => !blocked.Contains(c));
     if (!Maze.Explore(from, GetNext).Contains(target))
     {
@@ -165,7 +174,7 @@ public class MazeGenerator
   // Only opens walls into areas that are not yet connected, so no loop can form. Returns false if any cell is cut off.
   private bool TryGrowBranches(Maze maze)
   {
-    var connected = maze.GetReachable(data.Start);
+    var connected = maze.GetReachable(start);
     var growing = Shuffle(connected);
     while (growing.Count > 0)
     {
@@ -186,7 +195,7 @@ public class MazeGenerator
       connected.UnionWith(joined);
       growing.AddRange(Shuffle(joined));
     }
-    return connected.Count == data.Width * data.Height;
+    return connected.Count == width * height;
   }
 
   private bool CanOpen(Maze maze, Coordinate cell) => CountOpenings(maze, cell) < GetMaxOpenings(cell);
@@ -196,7 +205,7 @@ public class MazeGenerator
   // A cell that may not branch has a way in and a way out, except that the route only leaves the start and only enters the end.
   private int GetMaxOpenings(Coordinate cell)
   {
-    if (cell == data.End || (cell == data.Start && unbranchedRouteCells.Contains(cell)))
+    if (cell == end || (cell == start && unbranchedRouteCells.Contains(cell)))
     {
       return 1;
     }

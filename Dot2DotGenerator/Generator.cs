@@ -1,4 +1,3 @@
-using CsvHelper;
 using ExCSS;
 using PuzzleShared;
 using Svg;
@@ -65,23 +64,16 @@ public class Generator
 
     if (!string.IsNullOrEmpty(foundCsvPath))
     {
-      using var reader = CsvReader.FromFile(foundCsvPath, new CsvReaderOptions { HasHeader = false });
-      var ry = 0;
-      while (reader.Read())
+      foreach (var (ry, row) in FileHelper.ReadCsv(foundCsvPath).Index())
       {
-        for (int rx = 0; rx < reader.FieldCount; rx++)
+        foreach (var (rx, field) in row.Index())
         {
-          var field = reader[rx];
-          if (!field.IsEmpty)
+          // check for a value > 0 and add to foundPoints using rx and ry as the coordinates
+          if (int.TryParse(field, out int value) && value > 0)
           {
-            // check for a value > 0 and add to foundPoints using rx and ry as the coordinates
-            if (int.TryParse(field.ToString(), out int value) && value > 0)
-            {
-              foundPoints.Add(new int[] { rx, ry });
-            }
+            foundPoints.Add(new int[] { rx, ry });
           }
         }
-        ry++;
       }
     }
 

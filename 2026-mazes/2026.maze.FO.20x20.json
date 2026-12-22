@@ -1,0 +1,14 @@
+{
+  "Width": 20,
+  "Height": 20,
+  "Start": null,
+  "End": null,
+  "RoutePaths": null,
+  "NonRoutePaths": null,
+  "RouteCsv": "2026.maze.FO.20x20.route.csv",
+  "Style": {
+    "WallWidth": 0.08,
+    "SolutionWidth": 0.1
+  },
+  "Label": { "Text": "Eden (part 1)" }
+}

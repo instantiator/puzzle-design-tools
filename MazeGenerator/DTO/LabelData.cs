@@ -1,4 +1,4 @@
-namespace MazeGenerator;
+namespace MazeGenerator.DTO;
 
 /// <summary>Text shown in its own row beneath the maze, in the colour of the walls.</summary>
 public class LabelData

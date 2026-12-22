@@ -10,12 +10,13 @@ These scripts assume you are working on a Mac or have access to the following to
 - `bash` shell
 - [DotNet SDK](https://dotnet.microsoft.com/en-us/download)
 - [librsvg](https://formulae.brew.sh/formula/librsvg) (provides `rsvg-convert`)
+- [ImageMagick](https://formulae.brew.sh/formula/imagemagick) (provides `magick`)
 
 On a Mac, you can install the prerequisites from Homebrew:
 
 ```bash
 brew cask install dotnet-sdk
-brew install librsvg
+brew install librsvg imagemagick
 ```
 
 The .NET projects take their build settings from the `dev-qual` submodule, so fetch it before you build:
@@ -61,11 +62,12 @@ Property names can be in any case. Each cell is 1cm wide, and coordinates are wr
 
 | Property | Purpose |
 | -------- | ------- |
-| `Width`, `Height` | The number of columns and rows. Required. |
-| `Start`, `End` | The first and last cells of the solution. Required. The end is always a dead end. |
+| `Width`, `Height` | The number of columns and rows. Required, unless a CSV is used. |
+| `Start`, `End` | The first and last cells of the solution. Required, unless they are in the `RouteCsv`. The end is always a dead end. |
 | `OpenExits` | If `true`, the start and end have no outer walls, so a cell in a corner is open on two sides. Has no effect on a cell away from the edge. Defaults to `true`. |
 | `RoutePaths` | Paths that the solution follows, in the order they are listed. |
 | `NonRoutePaths` | Paths that lead away from the solution. |
+| `RouteCsv`, `NonRouteCsv` | CSV files that contain more paths. See [Paths from a CSV](#paths-from-a-csv). |
 | `Label` | Text to show beneath the maze, as `{ "Text": "..." }`. |
 | `Style` | `WallWidth` and `SolutionWidth` in centimetres, and the CSS colours `WallColour`, `FloorColour`, `SolutionColour`, `StartColour` and `EndColour`. |
 
@@ -81,6 +83,31 @@ Each path has these properties:
 - Non-route paths can share cells with other paths, to place a dead end exactly, but they can't form a loop or touch the end.
 - If no maze fits the paths, the tool explains why and exits with code 1.
 
+### Paths from a CSV
+
+You can draw paths in a spreadsheet and export it as a CSV, where each value is a cell of the maze. Take a look at `2026-mazes/` for examples, and `generate-2026-mazes.sh` to generate them.
+
+```csv
+I,,,,
+,R,R,D,
+,U,,D,
+,U,,,
+,,,,O
+```
+
+| Value | Meaning |
+| ----- | ------- |
+| `U`, `D`, `L`, `R` | Part of a path. The solution goes up, down, left or right from here. |
+| `I`, `O` | The start and end. Only allowed in the `RouteCsv`. |
+| blank | Filled in at random. |
+
+- A path begins at an arrow that no other arrow points to. It finishes in the blank cell, or the end, that its last arrow points to.
+- If there are several paths, the solution follows them from left to right by where they begin, then from top to bottom. Any `RoutePaths` in the json come first.
+- Paths can't loop or merge, so only one arrow can point to each cell.
+- Every row must have the same number of columns. If you use both CSVs, they must be the same size.
+- The CSV sets the size, start and end. You can repeat them in the json, but they must agree.
+- The path of a CSV can be absolute, or relative to the json file, the working directory, or the tool itself.
+
 ## BarrierGridIllusionGenerator
 
 This is an unfinished tool for generating barrier grid illusions, where sliding a striped overlay across an image reveals hidden pictures or movement.
@@ -89,7 +116,7 @@ So far it can only draw text to a bitmap. Running it does nothing yet.
 
 ## PuzzleShared
 
-This library holds the SVG drawing code that `Dot2DotGenerator` and `MazeGenerator` have in common.
+This library holds the SVG drawing, file finding and CSV reading code that `Dot2DotGenerator` and `MazeGenerator` have in common.
 
 ## Tests
 

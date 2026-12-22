@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CommandLine;
+using MazeGenerator.DTO;
 
 namespace MazeGenerator;
 
@@ -31,6 +32,7 @@ public class Program
     try
     {
       var data = MazeData.FromJson(File.ReadAllText(options.InputPath));
+      CsvPathIngester.Ingest(data, options.InputPath);
       var maze = MazeGenerator.Generate(data);
       Generator.Generate(maze, data, solution: false).Write(options.MazePath);
       if (options.SolutionPath != null)

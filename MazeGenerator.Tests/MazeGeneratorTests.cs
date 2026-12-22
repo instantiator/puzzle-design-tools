@@ -1,3 +1,4 @@
+using MazeGenerator.DTO;
 using MazeCarver = MazeGenerator.MazeGenerator;
 
 namespace MazeGenerator.Tests;
@@ -180,7 +181,7 @@ public class MazeGeneratorTests
 
   private static void AssertNonRoutePathsAreDeadEnds(Maze maze, MazeData data)
   {
-    var shareable = data.RoutePaths.SelectMany(p => p.GetCells()).Append(data.Start).ToList();
+    var shareable = data.RoutePaths.SelectMany(p => p.GetCells()).Append(maze.Start).ToList();
     foreach (var cells in data.NonRoutePaths.Select(p => p.GetCells()))
     {
       Assert.All(cells.Zip(cells.Skip(1)), pair => Assert.Contains(pair.Second, maze.GetConnected(pair.First)));
