@@ -55,7 +55,7 @@ public class MazeGenerator
       return null;
     }
 
-    var maze = new Maze(data.Width, data.Height, data.Start, data.End) { Solution = route };
+    var maze = new Maze(data.Width, data.Height, data.Start, data.End) { Solution = route, OpenExits = data.OpenExits };
     OpenPath(maze, route);
     nonRoutePaths.ForEach(p => OpenPath(maze, p.GetCells()));
     CheckFixedPaths(maze);

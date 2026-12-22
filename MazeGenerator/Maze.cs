@@ -37,12 +37,33 @@ public class Maze(int width, int height, Coordinate start, Coordinate end)
   /// <summary>Every cell on the way from the start to the end, in order.</summary>
   public IReadOnlyList<Coordinate> Solution { get; init; } = [];
 
+  /// <summary>Whether the start and end are open to the outside, on every side that is on the edge of the maze.</summary>
+  public bool OpenExits { get; init; }
+
   /// <summary>Every cell in the grid.</summary>
   public IEnumerable<Coordinate> Cells =>
       Enumerable.Range(0, height).SelectMany(y => Enumerable.Range(0, width).Select(x => new Coordinate(x, y)));
 
-  /// <summary>Gets the sides of a cell that are open.</summary>
+  /// <summary>Gets the sides of a cell that are open to other cells. This does not include <see cref="OpenExits"/>.</summary>
   public Directions GetExits(Coordinate cell) => exits[cell.X, cell.Y];
+
+  /// <summary>Gets the sides of a cell that are walled, allowing for <see cref="OpenExits"/>.</summary>
+  public Directions GetWalls(Coordinate cell)
+  {
+    var open = GetExits(cell);
+    if (OpenExits && (cell == start || cell == end))
+    {
+      open |= GetOuterSides(cell);
+    }
+    return ~open & (Directions.North | Directions.East | Directions.South | Directions.West);
+  }
+
+  /// <summary>Gets the sides of a cell that are on the edge of the maze.</summary>
+  public Directions GetOuterSides(Coordinate cell) =>
+      (cell.Y == 0 ? Directions.North : Directions.None)
+      | (cell.X == width - 1 ? Directions.East : Directions.None)
+      | (cell.Y == height - 1 ? Directions.South : Directions.None)
+      | (cell.X == 0 ? Directions.West : Directions.None);
 
   /// <summary>Gets the cells on each side of a cell, whether or not there is a wall between them.</summary>
   public IEnumerable<Coordinate> GetNeighbours(Coordinate cell) =>

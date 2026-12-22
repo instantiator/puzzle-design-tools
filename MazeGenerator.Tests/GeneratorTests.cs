@@ -46,10 +46,14 @@ public class GeneratorTests
     Assert.Equal(new SvgViewBox(-0.1f, -0.1f, 4.2f, expectedHeight), svg.ViewBox);
   }
 
-  [Fact]
-  public void Walls_AreDrawnWhereverThereIsNoExit()
+  // The start is on the west edge, and the end is in the south east corner.
+  [Theory]
+  [InlineData(false)]
+  [InlineData(true)]
+  public void Walls_AreDrawnWhereverThereIsNoExit(bool openExits)
   {
     var data = CreateData();
+    data.OpenExits = openExits;
     var maze = MazeCarver.Generate(data, new Random(1));
     var path = Assert.Single(Generator.Generate(maze, data, false).Children.OfType<SvgPath>());
 
@@ -75,10 +79,24 @@ public class GeneratorTests
       (Directions.South, (c.X, c.Y + 1, true)),
       (Directions.West, (c.X, c.Y, false)),
       (Directions.East, (c.X + 1, c.Y, false))
-    }.Where(w => !maze.GetExits(c).HasFlag(w.Item1)).Select(w => w.Item2));
-    Assert.Equal(expected.ToHashSet(), drawn);
+    }.Where(w => !maze.GetExits(c).HasFlag(w.Item1)).Select(w => w.Item2)).ToHashSet();
+    if (openExits)
+    {
+      expected.ExceptWith([(0, 1, false), (4, 2, false), (3, 3, true)]);
+    }
+    Assert.Equal(expected, drawn);
     AssertPaint(Color.Blue, path.Stroke);
     Assert.Equal(0.2f, path.StrokeWidth.Value);
+  }
+
+  [Fact]
+  public void OpenExits_HasNoEffectAwayFromTheEdge()
+  {
+    var data = new MazeData { Width = 5, Height = 5, Start = new(1, 1), End = new(3, 3) };
+    var open = MazeCarver.Generate(data, new Random(1));
+    data.OpenExits = false;
+    var closed = MazeCarver.Generate(data, new Random(1));
+    Assert.Equal(closed.Cells.Select(closed.GetWalls), open.Cells.Select(open.GetWalls));
   }
 
   [Fact]

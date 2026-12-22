@@ -19,6 +19,8 @@ public class MazeData
   public required Coordinate Start { get; set; }
   /// <summary>The cell where the solution finishes. It is always a dead end.</summary>
   public required Coordinate End { get; set; }
+  /// <summary>If true, the entrances and exits are open to the outside (ie. not walled on edges meeting the edge of the maze).</summary>
+  public bool OpenExits { get; set; } = true;
   /// <summary>Paths that the solution follows, in this order.</summary>
   public IEnumerable<MazePath> RoutePaths { get; set; } = [];
   /// <summary>Paths that lead away from the solution.</summary>

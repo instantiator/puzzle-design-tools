@@ -9,7 +9,7 @@ public class MazeDataTests
   {
     var data = MazeData.FromJson("""
       {
-        "width": 4, "HEIGHT": 3, "Start": [0, 1], "end": [3, 2],
+        "width": 4, "HEIGHT": 3, "Start": [0, 1], "end": [3, 2], "openExits": false,
         "routePaths": [{ "POINTS": [[1, 1], [2, 1]], "directional": true, "mayBranch": false }],
         "style": { "wallcolour": "blue" }, "label": { "text": "Hello" }
       }
@@ -17,6 +17,7 @@ public class MazeDataTests
 
     Assert.Equal((4, 3), (data.Width, data.Height));
     Assert.Equal((new Coordinate(0, 1), new Coordinate(3, 2)), (data.Start, data.End));
+    Assert.False(data.OpenExits);
     var path = Assert.Single(data.RoutePaths);
     Assert.Equal([new(1, 1), new(2, 1)], path.Points);
     Assert.True(path.Directional);
@@ -32,6 +33,7 @@ public class MazeDataTests
 
     Assert.Empty(data.RoutePaths);
     Assert.Null(data.Label);
+    Assert.True(data.OpenExits);
     Assert.Equal(0.05m, data.Style.WallWidth);
     var path = Assert.Single(data.NonRoutePaths);
     Assert.False(path.Directional);

@@ -63,6 +63,7 @@ Property names can be in any case. Each cell is 1cm wide, and coordinates are wr
 | -------- | ------- |
 | `Width`, `Height` | The number of columns and rows. Required. |
 | `Start`, `End` | The first and last cells of the solution. Required. The end is always a dead end. |
+| `OpenExits` | If `true`, the start and end have no outer walls, so a cell in a corner is open on two sides. Has no effect on a cell away from the edge. Defaults to `true`. |
 | `RoutePaths` | Paths that the solution follows, in the order they are listed. |
 | `NonRoutePaths` | Paths that lead away from the solution. |
 | `Label` | Text to show beneath the maze, as `{ "Text": "..." }`. |

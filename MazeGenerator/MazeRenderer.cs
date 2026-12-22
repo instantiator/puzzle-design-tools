@@ -58,15 +58,21 @@ public static class MazeRenderer
   // One path for every wall, so that translucent colours do not darken where walls meet.
   private static SvgPath RenderWalls(Maze maze, MazeStyle style)
   {
-    // each cell draws its south and east walls, which leaves the north and west of the border
-    var walls = maze.Cells.SelectMany(c => new[]
+    var walls = maze.Cells.SelectMany(c =>
     {
-      maze.GetExits(c).HasFlag(Directions.South) ? "" : $"M{c.X} {c.Y + 1}h1",
-      maze.GetExits(c).HasFlag(Directions.East) ? "" : $"M{c.X + 1} {c.Y}v1"
+      // the cells to the north and west have already drawn those walls, except at the edge of the maze
+      var sides = maze.GetWalls(c) & (Directions.South | Directions.East | maze.GetOuterSides(c));
+      return new[]
+      {
+        sides.HasFlag(Directions.North) ? $"M{c.X} {c.Y}h1" : "",
+        sides.HasFlag(Directions.West) ? $"M{c.X} {c.Y}v1" : "",
+        sides.HasFlag(Directions.South) ? $"M{c.X} {c.Y + 1}h1" : "",
+        sides.HasFlag(Directions.East) ? $"M{c.X + 1} {c.Y}v1" : ""
+      };
     });
     return new()
     {
-      PathData = SvgPathBuilder.Parse($"M0 0h{maze.Width}M0 0v{maze.Height}{string.Concat(walls)}"),
+      PathData = SvgPathBuilder.Parse(string.Concat(walls)),
       Fill = SvgPaintServer.None,
       Stroke = SvgDrawing.ParsePaint(style.WallColour),
       StrokeWidth = (float)style.WallWidth,
