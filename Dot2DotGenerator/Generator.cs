@@ -1,5 +1,6 @@
 using CsvHelper;
 using ExCSS;
+using PuzzleShared;
 using Svg;
 
 namespace Dot2DotGenerator;
@@ -13,13 +14,7 @@ public class Generator
     var w = inputs.Columns * inputs.ColumnWidth;
     var gridHeight = inputs.Rows * inputs.RowHeight;
     var h = inputs.Label == null ? gridHeight : gridHeight + inputs.RowHeight;
-    var svg = new SvgDocument()
-    {
-      // 1 grid unit = 1cm; without a unit, viewers treat these as pixels and preview a tiny image
-      Width = new SvgUnit(SvgUnitType.Centimeter, w),
-      Height = new SvgUnit(SvgUnitType.Centimeter, h),
-      ViewBox = new SvgViewBox(0, 0, w, h),
-    };
+    var svg = SvgDrawing.CreateDocument(0, 0, w, h);
 
     var allPoints = new List<int[]>();
     foreach (var dotset in inputs.DotSets)
@@ -48,31 +43,8 @@ public class Generator
   }
 
   /// <summary>Draws the label as a full-width band with its top at <paramref name="y"/>, shrinking the text to fit.</summary>
-  public static SvgGroup GenerateLabel(LabelData label, DotPalette palette, float y, float width, float height)
-  {
-    // ponytail: assumes an average character is 0.6 x font size wide; measure the text if labels fit badly
-    var fontSize = Math.Min(height * 0.6f, width * 0.9f / (0.6f * Math.Max(1, label.Text.Length)));
-
-    var group = new SvgGroup();
-    group.Children.Add(new SvgRectangle()
-    {
-      X = 0,
-      Y = y,
-      Width = width,
-      Height = height,
-      Fill = label.BackgroundColour.AsPaint(palette)
-    });
-    group.Children.Add(new SvgText(label.Text)
-    {
-      X = [width / 2],
-      Y = [y + height / 2 + fontSize * 0.35f], // y is the text's baseline, so drop it to centre the capitals
-      FontSize = fontSize,
-      FontFamily = "sans-serif",
-      TextAnchor = SvgTextAnchor.Middle,
-      Fill = label.ForegroundColour.AsPaint(palette)
-    });
-    return group;
-  }
+  public static SvgGroup GenerateLabel(LabelData label, DotPalette palette, float y, float width, float height) =>
+      SvgDrawing.RenderLabel(label.Text, label.ForegroundColour.AsPaint(palette), label.BackgroundColour.AsPaint(palette), y, width, height);
 
   /// <summary>Gets every [column, row] cell in a dot set: its listed points, then each cell of its CSV that holds a positive number.</summary>
   public static List<int[]> GetDotSetPoints(DotSet dotset, string inputPath)

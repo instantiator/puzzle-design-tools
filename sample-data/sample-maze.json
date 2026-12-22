@@ -1,0 +1,18 @@
+{
+  "Width": 12,
+  "Height": 12,
+  "Start": [0, 0],
+  "End": [11, 11],
+  "RoutePaths": [
+    { "Points": [[8, 1], [8, 4], [5, 4]], "Directional": true },
+    { "Points": [[2, 7], [2, 9], [5, 9]], "MayBranch": false }
+  ],
+  "NonRoutePaths": [
+    { "Points": [[10, 2], [10, 7], [8, 7]] }
+  ],
+  "Style": {
+    "WallWidth": 0.08,
+    "SolutionWidth": 0.1
+  },
+  "Label": { "Text": "Sample maze" }
+}
