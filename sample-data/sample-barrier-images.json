@@ -1,0 +1,11 @@
+{
+  "Inputs": [
+    { "Kind": "Image", "Value": "sample-barrier-bird-up.svg" },
+    { "Kind": "Image", "Value": "sample-barrier-bird-down.svg" }
+  ],
+  "OutputWidth": 15,
+  "OutputHeight": 10,
+  "OutputUnit": "cm",
+  "SliceWidth": 1,
+  "SliceUnit": "mm"
+}

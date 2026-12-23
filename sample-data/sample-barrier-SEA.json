@@ -1,0 +1,15 @@
+{
+  "Inputs": [
+    { "Kind": "Symbol", "Value": "S" },
+    { "Kind": "Symbol", "Value": "E" },
+    { "Kind": "Symbol", "Value": "A" }
+  ],
+  "OutputWidth": 12,
+  "OutputHeight": 12,
+  "OutputUnit": "cm",
+  "SliceWidth": 1,
+  "SliceUnit": "mm",
+  "ShowTopGuide": true,
+  "ShowBottomGuide": true,
+  "ShowStartGuide": true
+}

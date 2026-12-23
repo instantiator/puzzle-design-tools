@@ -121,7 +121,7 @@ public static class IllusionGenerator
   // Draws a white border first, which hides the lines beneath.
   private static void DrawChevron(SKCanvas canvas, IllusionLayout layout, int top)
   {
-    using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke };
+    using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round };
     foreach (var (colour, thickness) in new[] { (SKColors.White, LINE_THICKNESS + 2 * CHEVRON_BORDER), (SKColors.Black, LINE_THICKNESS) })
     {
       paint.Color = colour;
