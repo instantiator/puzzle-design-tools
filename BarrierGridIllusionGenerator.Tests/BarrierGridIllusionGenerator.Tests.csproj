@@ -21,4 +21,8 @@
     <ProjectReference Include="../BarrierGridIllusionGenerator/BarrierGridIllusionGenerator.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../sample-data/sample-barrier-*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

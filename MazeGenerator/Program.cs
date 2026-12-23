@@ -1,6 +1,6 @@
-using System.Text.Json;
 using CommandLine;
 using MazeGenerator.DTO;
+using PuzzleShared;
 
 namespace MazeGenerator;
 
@@ -25,26 +25,17 @@ public class Program
 
   /// <summary>Returns 0 if the maze was written, or 1 if the arguments or definition were not usable.</summary>
   public static int Main(string[] args) =>
-      Parser.Default.ParseArguments<Options>(args).MapResult(GenerateSvgs, _ => 1);
+      CommandLineHelper.Run<Options>(args, GenerateSvgs, "Could not generate the maze.");
 
-  private static int GenerateSvgs(Options options)
+  private static void GenerateSvgs(Options options)
   {
-    try
+    var data = MazeData.FromJson(File.ReadAllText(options.InputPath));
+    CsvPathIngester.Ingest(data, options.InputPath);
+    var maze = MazeGenerator.Generate(data);
+    Generator.Generate(maze, data, solution: false).Write(options.MazePath);
+    if (options.SolutionPath != null)
     {
-      var data = MazeData.FromJson(File.ReadAllText(options.InputPath));
-      CsvPathIngester.Ingest(data, options.InputPath);
-      var maze = MazeGenerator.Generate(data);
-      Generator.Generate(maze, data, solution: false).Write(options.MazePath);
-      if (options.SolutionPath != null)
-      {
-        Generator.Generate(maze, data, solution: true).Write(options.SolutionPath);
-      }
-      return 0;
-    }
-    catch (Exception e) when (e is JsonException or InvalidDataException or IOException or UnauthorizedAccessException)
-    {
-      Console.Error.WriteLine($"Could not generate the maze. {e.Message}");
-      return 1;
+      Generator.Generate(maze, data, solution: true).Write(options.SolutionPath);
     }
   }
 }

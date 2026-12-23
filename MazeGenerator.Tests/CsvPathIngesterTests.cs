@@ -162,7 +162,7 @@ public sealed class CsvPathIngesterTests : IDisposable
   public void MissingCsv_IsExplained(string property)
   {
     var data = MazeData.FromJson($$"""{ "{{property}}": "missing.csv" }""");
-    var error = Assert.Throws<InvalidDataException>(() => CsvPathIngester.Ingest(data, "maze.json"));
+    var error = Assert.Throws<FileNotFoundException>(() => CsvPathIngester.Ingest(data, "maze.json"));
     Assert.StartsWith($"{property} was not found: \"missing.csv\". Correct its path", error.Message);
   }
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <!-- tail, body, head, beak and eye are the same in both poses, so that only the wings move -->
+  <path d="M95 108 L30 92 L42 110 L28 126 L98 120 Z"/>
+  <ellipse cx="150" cy="112" rx="68" ry="25"/>
+  <circle cx="222" cy="96" r="21"/>
+  <path d="M240 88 L272 98 L240 105 Z"/>
+  <circle cx="229" cy="91" r="4" fill="white"/>
+  <path d="M185 118 C178 150 140 184 82 196 C92 180 90 172 98 164 C96 156 104 148 110 142 C110 132 116 124 122 116 Z"/>
+</svg>
