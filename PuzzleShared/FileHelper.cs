@@ -59,6 +59,14 @@ public static class FileHelper
     return foundPath;
   }
 
+  /// <summary>
+  /// Finds a file as <see cref="LocateFile"/> does, or throws <see cref="FileNotFoundException"/>.
+  /// <paramref name="property"/> is the part of the definition that named the file.
+  /// </summary>
+  public static string LocateRequiredFile(string path, string sourcePath, string property) =>
+      LocateFile(path, sourcePath)
+      ?? throw new FileNotFoundException($"{property} was not found: \"{path}\". Correct its path, or put the file beside {sourcePath}.");
+
   /// <summary>Reads every row of a CSV that has no header, without the spaces around each value. Rows may differ in length.</summary>
   public static List<string[]> ReadCsv(string path)
   {

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using PuzzleShared;
 
 namespace MazeGenerator.DTO;
 
@@ -9,12 +10,6 @@ namespace MazeGenerator.DTO;
 /// </summary>
 public class MazeData
 {
-  private static readonly JsonSerializerOptions JSON_OPTIONS = new()
-  {
-    PropertyNameCaseInsensitive = true,
-    RespectNullableAnnotations = true // so that null is only accepted where the maze can do without the value
-  };
-
   /// <summary>The number of columns.</summary>
   public int? Width { get; set; }
   /// <summary>The number of rows, not counting the label.</summary>
@@ -41,6 +36,5 @@ public class MazeData
   public LabelData? Label { get; set; }
 
   /// <summary>Reads a definition, ignoring the case of property names. Throws <see cref="JsonException"/> if it is malformed.</summary>
-  public static MazeData FromJson(string json) =>
-      JsonSerializer.Deserialize<MazeData>(json, JSON_OPTIONS) ?? throw new JsonException("The maze definition is empty.");
+  public static MazeData FromJson(string json) => JsonHelper.Parse<MazeData>(json);
 }

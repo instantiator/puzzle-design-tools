@@ -24,7 +24,7 @@ public static class CsvPathIngester
   /// <summary>
   /// Adds the size, start, end and paths from the definition's CSVs to <paramref name="data"/>. Does nothing if it has no CSVs.
   /// Relative CSV paths are looked up from <paramref name="inputPath"/>, the definition's own path.
-  /// Throws <see cref="InvalidDataException"/> if a CSV is invalid, or disagrees with the definition.
+  /// Throws <see cref="FileNotFoundException"/> if a CSV is missing, or <see cref="InvalidDataException"/> if it is invalid or disagrees with the definition.
   /// </summary>
   public static void Ingest(MazeData data, string inputPath)
   {
@@ -62,8 +62,7 @@ public static class CsvPathIngester
 
   private static Grid ReadGrid(string csvPath, string property, string inputPath)
   {
-    var path = FileHelper.LocateFile(csvPath, inputPath)
-        ?? throw new InvalidDataException($"{property} was not found: \"{csvPath}\". Correct its path, or put the file beside {inputPath}.");
+    var path = FileHelper.LocateRequiredFile(csvPath, inputPath, property);
     var name = Path.GetFileName(path);
     var rows = FileHelper.ReadCsv(path);
     Require(rows.Count > 0, $"{name} is empty. Add a row for each row of the maze.");

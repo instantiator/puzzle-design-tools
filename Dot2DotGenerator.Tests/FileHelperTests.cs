@@ -36,6 +36,20 @@ public sealed class FileHelperTests : IDisposable
   public void MissingPath_IsNull(string? path) =>
     Assert.Null(FileHelper.LocateFile(path, Path.Combine(directory, "input.json")));
 
+  [Fact]
+  public void RequiredFile_IsFound()
+  {
+    var path = CreateFile("points.csv");
+    Assert.Equal(path, FileHelper.LocateRequiredFile("points.csv", Path.Combine(directory, "input.json"), "PointCsv"));
+  }
+
+  [Fact]
+  public void MissingRequiredFile_IsExplained()
+  {
+    var error = Assert.Throws<FileNotFoundException>(() => FileHelper.LocateRequiredFile("missing.csv", "input.json", "PointCsv"));
+    Assert.Equal("PointCsv was not found: \"missing.csv\". Correct its path, or put the file beside input.json.", error.Message);
+  }
+
   [Theory]
   [InlineData("a,,b\n,,\n", new[] { "a", "", "b" }, new[] { "", "", "" })]
   [InlineData("a,b\n\nc,d\n", new[] { "a", "b" }, new[] { "" }, new[] { "c", "d" })]

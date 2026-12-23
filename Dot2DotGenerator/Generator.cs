@@ -51,19 +51,9 @@ public class Generator
     var foundPoints = dotset.Points ?? new List<int[]>();
 
     // read the CSV file, if provided
-    string? foundCsvPath = null;
     if (!string.IsNullOrEmpty(dotset.PointCsv))
     {
-      foundCsvPath = FileHelper.LocateFile(dotset.PointCsv, inputPath);
-      // throw if foundCsvPath is null or empty at this point: the path info wasn't sufficient to locate it
-      if (foundCsvPath == null)
-      {
-        throw new FileNotFoundException($"Could not find CSV file with path: {dotset.PointCsv}");
-      }
-    }
-
-    if (!string.IsNullOrEmpty(foundCsvPath))
-    {
+      var foundCsvPath = FileHelper.LocateRequiredFile(dotset.PointCsv, inputPath, nameof(dotset.PointCsv));
       foreach (var (ry, row) in FileHelper.ReadCsv(foundCsvPath).Index())
       {
         foreach (var (rx, field) in row.Index())
